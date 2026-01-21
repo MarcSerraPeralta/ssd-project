@@ -6,60 +6,6 @@ import argparse
 
 
 class SSD:
-    tau_0 = {
-        0: 0,
-        1: 14,
-        2: 2,
-        3: 16,
-        4: 24,
-        5: 22,
-        6: 20,
-        7: 23,
-        8: 21,
-        9: 19,
-        10: 10,
-        11: 17,
-        12: 12,
-        13: 26,
-        14: 1,
-        15: 29,
-        16: 3,
-        17: 11,
-        18: 27,
-        19: 9,
-        20: 6,
-        21: 8,
-        22: 5,
-        23: 7,
-        24: 4,
-        25: 25,
-        26: 13,
-        27: 18,
-        28: 28,
-        29: 15
-    }
-
-    tau_0_pairs = [
-        (0, 0),
-        (1, 14),
-        (2, 2),
-        (3, 16),
-        (4, 24),
-        (5, 22),
-        (6, 20),
-        (7, 23),
-        (8, 21),
-        (9, 19),
-        (10, 10),
-        (11, 17),
-        (12, 12),
-        (13, 26),
-        (15, 29),
-        (18, 27),
-        (25, 25),
-        (28, 28)
-    ]
-
     coords = stim.Circuit(
     """   
         QUBIT_COORDS(0,-1.5632) 0
@@ -119,6 +65,60 @@ class SSD:
         QUBIT_COORDS(0,0.416) 40
         QUBIT_COORDS(-0.3955,0.1285) 41
     """)
+
+    tau_0 = {
+        0: 0,
+        1: 14,
+        2: 2,
+        3: 16,
+        4: 24,
+        5: 22,
+        6: 20,
+        7: 23,
+        8: 21,
+        9: 19,
+        10: 10,
+        11: 17,
+        12: 12,
+        13: 26,
+        14: 1,
+        15: 29,
+        16: 3,
+        17: 11,
+        18: 27,
+        19: 9,
+        20: 6,
+        21: 8,
+        22: 5,
+        23: 7,
+        24: 4,
+        25: 25,
+        26: 13,
+        27: 18,
+        28: 28,
+        29: 15
+    }
+
+    tau_0_pairs = [
+        (0, 0),
+        (1, 14),
+        (2, 2),
+        (3, 16),
+        (4, 24),
+        (5, 22),
+        (6, 20),
+        (7, 23),
+        (8, 21),
+        (9, 19),
+        (10, 10),
+        (11, 17),
+        (12, 12),
+        (13, 26),
+        (15, 29),
+        (18, 27),
+        (25, 25),
+        (28, 28)
+    ]
 
     x_stab_qubits = [
         [20, 8, 5, 19, 18],
@@ -230,7 +230,7 @@ class SSD:
             self.circuit.append("MPP", [
                 element  
                 for qubit in x_stab 
-                for element in [stim.target_x(qubit) if not self.H_count else stim.target_z(qubit), stim.target_combiner()]
+                for element in [stim.target_x(qubit) if not self.H_count else stim.target_z(self.tau_0[qubit]), stim.target_combiner()]
             ][:-1], self.error_p)
             self.circuit.append("TICK")
 
@@ -238,7 +238,7 @@ class SSD:
             self.circuit.append("MPP", [
                 element  
                 for qubit in z_stab 
-                for element in [stim.target_z(qubit) if not self.H_count else stim.target_x(qubit), stim.target_combiner()]
+                for element in [stim.target_z(qubit) if not self.H_count else stim.target_x(self.tau_0[qubit]), stim.target_combiner()]
             ][:-1], self.error_p)
             self.circuit.append("TICK")
 
@@ -285,11 +285,11 @@ class SSD:
                     [
                         stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers + self.n_data_qubits - x_index))
                     ] + [
-                        stim.target_rec(-(qubit + 1)) for qubit in x_stab
+                        stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in x_stab
                     ]
                 ) 
             for index, logical_x in enumerate(self.logical_x_qubits):
-                self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-(qubit + 1)) for qubit in logical_x], index)
+                self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in logical_x], index)
 
         elif self.memory_experiment_type == 'z':
             self.circuit.append("MZ" if not self.H_count else "MX", list(reversed(self.data_qubits)), self.error_p)
@@ -299,11 +299,11 @@ class SSD:
                     [
                         stim.target_rec(-(self.n_z_stabilizers + self.n_data_qubits - z_index))
                     ] + [
-                        stim.target_rec(-(qubit + 1)) for qubit in z_stab
+                        stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in z_stab
                     ]
                 ) 
             for index, logical_z in enumerate(self.logical_z_qubits):
-                self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-(qubit + 1)) for qubit in logical_z], index)
+                self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in logical_z], index)
     
         self.circuit.append("TICK")
 
@@ -343,7 +343,7 @@ if __name__ == "__main__":
     for p in P:
         ssd = SSD(memory_type, p)
         ssd.qec(rounds)
-        print(ssd.circuit)
+        # print(ssd.circuit)
 
         # svg = ssd.circuit.diagram(type="timeslice-svg")
         # with open(f"circuit_{memory_type}_memory_p={p}.svg", "w") as f:
