@@ -3,23 +3,24 @@ import pymatching
 import matplotlib.pyplot as plt
 import numpy as np
 import argparse
+from stimbposd import BPOSD
 
 
 class SSD:
     coords = stim.Circuit(
     """   
-        QUBIT_COORDS(0,-1.5632) 0
-        QUBIT_COORDS(1.4864,-0.4832) 1
-        QUBIT_COORDS(0.9186,1.2648) 2
-        QUBIT_COORDS(-0.9186,1.2648) 3
-        QUBIT_COORDS(-1.4864,-0.4832) 4
-        QUBIT_COORDS(-0.516,-0.71) 5
-        QUBIT_COORDS(0.516,-0.71) 6
-        QUBIT_COORDS(0.8346,0.2712) 7
-        QUBIT_COORDS(0,0.878) 8
-        QUBIT_COORDS(-0.8346,0.2712) 9
-        QUBIT_COORDS(0,0) 10
-        QUBIT_COORDS(2,-2) 11
+        QUBIT_COORDS(0,-1.5632) 30
+        QUBIT_COORDS(1.4864,-0.4832) 31
+        QUBIT_COORDS(0.9186,1.2648) 32
+        QUBIT_COORDS(-0.9186,1.2648) 33
+        QUBIT_COORDS(-1.4864,-0.4832) 34
+        QUBIT_COORDS(-0.516,-0.71) 35
+        QUBIT_COORDS(0.516,-0.71) 36
+        QUBIT_COORDS(0.8346,0.2712) 37
+        QUBIT_COORDS(0,0.878) 38
+        QUBIT_COORDS(-0.8346,0.2712) 39
+        QUBIT_COORDS(0,0) 40
+        QUBIT_COORDS(2,-2) 41
 
         QUBIT_COORDS(2,-2) 53
         QUBIT_COORDS(0,0) 52
@@ -34,36 +35,36 @@ class SSD:
         QUBIT_COORDS(1.4864,-0.4832) 43
         QUBIT_COORDS(0,-1.5632) 42
 
-        QUBIT_COORDS(-0.0005,-1.995) 12
-        QUBIT_COORDS(-1.2035,-1.656) 13
-        QUBIT_COORDS(-0.4785,-1.2545) 14
-        QUBIT_COORDS(0.4785,-1.2545) 15
-        QUBIT_COORDS(1.203,-1.656) 16
-        QUBIT_COORDS(1.045,-0.843) 17
-        QUBIT_COORDS(1.3405,0.067) 18
-        QUBIT_COORDS(1.9465,0.6325) 19
-        QUBIT_COORDS(1.897,-0.6165) 20
-        QUBIT_COORDS(1.124,0.734) 21
-        QUBIT_COORDS(0.35,1.2965) 22
-        QUBIT_COORDS(0,2.047) 23
-        QUBIT_COORDS(1.1725,1.614) 24
-        QUBIT_COORDS(-0.35,1.2965) 25
-        QUBIT_COORDS(-1.124,0.734) 26
-        QUBIT_COORDS(-1.9465,0.6325) 27
-        QUBIT_COORDS(-1.1725,1.614) 28
-        QUBIT_COORDS(-1.341,0.0675) 29
-        QUBIT_COORDS(-1.0455,-0.8425) 30
-        QUBIT_COORDS(-1.8975,-0.6165) 31
-        QUBIT_COORDS(0,-0.853) 32
-        QUBIT_COORDS(0.811,-0.264) 33
-        QUBIT_COORDS(0.501,0.6905) 34
-        QUBIT_COORDS(-0.501,0.6905) 35
-        QUBIT_COORDS(-0.8115,-0.2635) 36
-        QUBIT_COORDS(-0.2245,-0.3365) 37
-        QUBIT_COORDS(0.2445,-0.3365) 38
-        QUBIT_COORDS(0.3955,0.1285) 39
-        QUBIT_COORDS(0,0.416) 40
-        QUBIT_COORDS(-0.3955,0.1285) 41
+        QUBIT_COORDS(-0.0005,-1.995) 0
+        QUBIT_COORDS(-1.2035,-1.656) 1
+        QUBIT_COORDS(-0.4785,-1.2545) 2
+        QUBIT_COORDS(0.4785,-1.2545) 3
+        QUBIT_COORDS(1.203,-1.656) 4
+        QUBIT_COORDS(1.045,-0.843) 5
+        QUBIT_COORDS(1.3405,0.067) 6
+        QUBIT_COORDS(1.9465,0.6325) 7
+        QUBIT_COORDS(1.897,-0.6165) 8
+        QUBIT_COORDS(1.124,0.734) 9
+        QUBIT_COORDS(0.35,1.2965) 10
+        QUBIT_COORDS(0,2.047) 11
+        QUBIT_COORDS(1.1725,1.614) 12
+        QUBIT_COORDS(-0.35,1.2965) 13
+        QUBIT_COORDS(-1.124,0.734) 14
+        QUBIT_COORDS(-1.9465,0.6325) 15
+        QUBIT_COORDS(-1.1725,1.614) 16
+        QUBIT_COORDS(-1.341,0.0675) 17
+        QUBIT_COORDS(-1.0455,-0.8425) 18
+        QUBIT_COORDS(-1.8975,-0.6165) 19
+        QUBIT_COORDS(0,-0.853) 20
+        QUBIT_COORDS(0.811,-0.264) 21
+        QUBIT_COORDS(0.501,0.6905) 22
+        QUBIT_COORDS(-0.501,0.6905) 23
+        QUBIT_COORDS(-0.8115,-0.2635) 24
+        QUBIT_COORDS(-0.2245,-0.3365) 25
+        QUBIT_COORDS(0.2445,-0.3365) 26
+        QUBIT_COORDS(0.3955,0.1285) 27
+        QUBIT_COORDS(0,0.416) 28
+        QUBIT_COORDS(-0.3955,0.1285) 29
     """)
 
     tau_0 = {
@@ -120,18 +121,20 @@ class SSD:
         (28, 28)
     ]
 
+    # commented are the tau_0 invariant qubits with which it overlaps
+    # all have 0 pairs (i, tau_0(i))
     x_stab_qubits = [
-        [20, 8, 5, 19, 18],
-        [0, 9, 12, 21, 3], #used to be 6 instead of 3
-        [8, 6, 13, 16, 22],
-        [12, 17, 10, 19, 23],
-        [2, 0, 14, 24, 16],
-        [1, 26, 29, 17, 3],
-        [2, 6, 25, 27, 4],
-        [5, 7, 26, 10, 28],
-        [9, 27, 29, 14, 11],
-        [13, 18, 25, 15, 28],
-        [23, 24, 20, 21, 22],
+        [20, 8, 5, 19, 18],  
+        [0, 9, 12, 21, 3], # 0, 12 #used to be 6 instead of 3
+        [8, 6, 13, 16, 22], 
+        [12, 17, 10, 19, 23], # 10, 12
+        [2, 0, 14, 24, 16], # 0, 2
+        [1, 26, 29, 17, 3], 
+        [2, 6, 25, 27, 4], # 2, 25 
+        [5, 7, 26, 10, 28], # 10, 28
+        [9, 27, 29, 14, 11], 
+        [13, 18, 25, 15, 28], # 25, 28
+        [23, 24, 20, 21, 22], 
         [1, 7, 11, 15, 4]
     ]
 
@@ -151,13 +154,13 @@ class SSD:
     ]
 
     logical_x_qubits = [
-        [20, 25, 26],
+        [20, 25, 26], # 25
         [21, 27, 26],
-        [24, 29, 25],
+        [24, 29, 25], # 25
         [9, 6, 7],
-        [18, 1, 2],
-        [25, 26, 3, 2],
-        [11, 13, 10],
+        [18, 1, 2], # 2
+        [25, 26, 3, 2], # 2, 25
+        [11, 13, 10], # 10
         [20, 24, 29, 11, 26, 7, 8, 16]
     ]
 
@@ -179,6 +182,7 @@ class SSD:
         self.distance = 3
 
         self.H_count = 0
+        self.S_count = 0
 
         self.memory_experiment_type = memory_experiment_type
         self.error_p = error_p
@@ -193,24 +197,46 @@ class SSD:
         self.x_stabilizers = [i + self.n_data_qubits for i in range(self.n_x_stabilizers)]
         self.z_stabilizers = [i + self.n_data_qubits + self.n_x_stabilizers for i in range(self.n_z_stabilizers)]
         self.qubits = self.data_qubits + self.x_stabilizers + self.z_stabilizers
-        # self.circuit += self.coords
+        self.circuit += self.coords
 
 
 
     def H_gate(self):
         self.H_count = 1 - self.H_count
+        if self.S_count and self.H_count:
+            print("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
 
         for q1, q2 in self.tau_0_pairs:
             if q1 is not q2:
                 self.circuit.append("SWAP", [q1, q2])
+                self.circuit.append("DEPOLARIZE2", [q1, q2], self.error_p)
+        self.circuit.append("TICK")
+
         self.circuit.append("H", self.data_qubits)
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
+        self.circuit.append("TICK")
 
-        # self.x_stab_qubits = [[self.tau_0[qubit] for qubit in stab] for stab in self.x_stab_qubits]
-        # self.z_stab_qubits = [[self.tau_0[qubit] for qubit in stab] for stab in self.z_stab_qubits]
 
-        # self.x_stab_qubits, self.z_stab_qubits = self.z_stab_qubits, self.x_stab_qubits
+    
+    def S_gate(self):
+        print("WE DID AN S GATE")
+        self.S_count = 1 - self.S_count # assuming S^2 = 1 which is wrong !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        if self.S_count and self.H_count:
+            print("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
 
-        # self.logical_x_qubits, self.logical_z_qubits = self.logical_z_qubits, self.logical_x_qubits
+        A = [0, 10, 25]
+        B = [2, 12, 28]
+        self.circuit.append("S", A)
+        self.circuit.append("S_DAG", B)
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
+        self.circuit.append("TICK")
+
+        for i in self.data_qubits:
+            if i < self.tau_0[i]:
+                self.circuit.append("CZ", [i, self.tau_0[i]])  
+                self.circuit.append("DEPOLARIZE2", [i, self.tau_0[i]], self.error_p)
+        self.circuit.append("TICK")
+
 
 
 
@@ -226,21 +252,41 @@ class SSD:
 
 
     def _cycle(self):
-        for x_stab in self.x_stab_qubits:
-            self.circuit.append("MPP", [
-                element  
-                for qubit in x_stab 
-                for element in [stim.target_x(qubit) if not self.H_count else stim.target_z(self.tau_0[qubit]), stim.target_combiner()]
-            ][:-1], self.error_p)
-            self.circuit.append("TICK")
+        if not self.S_count:
+            for x_stab in self.x_stab_qubits:
+                self.circuit.append("MPP", [
+                    element  
+                    for qubit in x_stab 
+                    for element in [stim.target_x(qubit) if not self.H_count else stim.target_z(self.tau_0[qubit]), stim.target_combiner()]
+                ][:-1], self.error_p)
+                self.circuit.append("TICK")
 
-        for z_stab in self.z_stab_qubits:
-            self.circuit.append("MPP", [
-                element  
-                for qubit in z_stab 
-                for element in [stim.target_z(qubit) if not self.H_count else stim.target_x(self.tau_0[qubit]), stim.target_combiner()]
-            ][:-1], self.error_p)
-            self.circuit.append("TICK")
+            for z_stab in self.z_stab_qubits:
+                self.circuit.append("MPP", [
+                    element  
+                    for qubit in z_stab 
+                    for element in [stim.target_z(qubit) if not self.H_count else stim.target_x(self.tau_0[qubit]), stim.target_combiner()]
+                ][:-1], self.error_p)
+                self.circuit.append("TICK")
+
+        elif self.S_count and not self.H_count:
+            for x_stab in self.x_stab_qubits:
+                self.circuit.append("MPP", [
+                    element  
+                    for qubit in x_stab 
+                    for element in [stim.target_x(qubit), stim.target_combiner()] + [stim.target_z(self.tau_0[qubit]), stim.target_combiner()]
+                ][:-1], self.error_p)
+                self.circuit.append("TICK")
+
+            for z_stab in self.z_stab_qubits:
+                self.circuit.append("MPP", [
+                    element  
+                    for qubit in z_stab 
+                    for element in [stim.target_z(qubit), stim.target_combiner()]
+                ][:-1], self.error_p)
+                self.circuit.append("TICK")
+        else:
+            print("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
 
         self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
         self.circuit.append("TICK")
@@ -277,19 +323,27 @@ class SSD:
 
 
     def _final_measurement(self):
+        print("inside final measurement")
         if self.memory_experiment_type == 'x':
-            self.circuit.append("MX" if not self.H_count else "MZ", list(reversed(self.data_qubits)), self.error_p)
-            for x_index, x_stab in enumerate(self.x_stab_qubits):
-                self.circuit.append(
-                    "DETECTOR",
-                    [
-                        stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers + self.n_data_qubits - x_index))
-                    ] + [
-                        stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in x_stab
-                    ]
-                ) 
-            for index, logical_x in enumerate(self.logical_x_qubits):
-                self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in logical_x], index)
+            print("inside x mem")
+            if not self.S_count:
+                print("inside not S and H if-statement")
+                self.circuit.append("MX" if not self.H_count else "MZ", list(reversed(self.data_qubits)), self.error_p)
+                for x_index, x_stab in enumerate(self.x_stab_qubits):
+                    self.circuit.append(
+                        "DETECTOR",
+                        [
+                            stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers + self.n_data_qubits - x_index))
+                        ] + [
+                            stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in x_stab
+                        ]
+                    ) 
+                for index, logical_x in enumerate(self.logical_x_qubits):
+                    self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in logical_x], index)
+            elif self.S_count and not self.H_count: # here!!!!!!!!!!!!!!!!
+                raise Exception("you did the S-gate an odd number of times. we don't want that")
+            else:
+                print("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
 
         elif self.memory_experiment_type == 'z':
             self.circuit.append("MZ" if not self.H_count else "MX", list(reversed(self.data_qubits)), self.error_p)
@@ -304,7 +358,7 @@ class SSD:
                 ) 
             for index, logical_z in enumerate(self.logical_z_qubits):
                 self.circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-((qubit if not self.H_count else self.tau_0[qubit]) + 1)) for qubit in logical_z], index)
-    
+        
         self.circuit.append("TICK")
 
         
@@ -313,8 +367,8 @@ class SSD:
         self._init()
 
         for r in range(rounds):
-            self.H_gate()
-            #self.H_gate() # we checked that H^2 is chill (should be also based on tau_0 pairs)
+            # self.H_gate()
+            self.S_gate()
             self._cycle()
             self._add_detectors(r)
             
@@ -323,19 +377,40 @@ class SSD:
 
 
 
-
-
 if __name__ == "__main__":
+    # ssd = SSD("x", 0.001)
+    # for x_stab in ssd.x_stab_qubits:
+    #     print(
+    #         "X: " + "".join(f"{qubit}, " for qubit in x_stab) + "    " +
+    #         "Z: " + "".join(f"{ssd.tau_0[qubit]}, " for qubit in x_stab)
+    #     )
+
+
+    # for i in range(30):
+    #     print(f"{i}x")
+    #     print(f"{i}z")
+    # for i in range(30, 42):
+    #     print(f"{i}")
+    # for i, x_stab in enumerate(ssd.x_stab_qubits):
+    #     for qubit in x_stab:
+    #         print(f"{i} {qubit}x")
+    #         print(f"{i} {ssd.tau_0[qubit]}z")
+        
+
+
+
 
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--memory_type", type=str, default='z')
     parser.add_argument("--rounds", type=int, default=2)
+    parser.add_argument("--decoder", type=str, default="matching")
    
     args = parser.parse_args()
 
     memory_type = args.memory_type
     rounds = args.rounds
+    decoder_type = args.decoder
 
     P = [0.1, 0.05, 0.01, 0.005, 0.001]
     P_l = []
@@ -345,9 +420,9 @@ if __name__ == "__main__":
         ssd.qec(rounds)
         # print(ssd.circuit)
 
-        # svg = ssd.circuit.diagram(type="timeslice-svg")
-        # with open(f"circuit_{memory_type}_memory_p={p}.svg", "w") as f:
-        #     f.write(str(svg))
+        svg = ssd.circuit.diagram(type="timeslice-svg")
+        with open(f"circuit_{memory_type}_memory_p={p}.svg", "w") as f:
+            f.write(str(svg))
 
         sampler = ssd.circuit.compile_detector_sampler()
         detectors, observables = sampler.sample(
@@ -356,8 +431,14 @@ if __name__ == "__main__":
         )
 
         dem = ssd.circuit.detector_error_model(decompose_errors=True)
-        matching = pymatching.Matching.from_detector_error_model(dem)
-        predicted = matching.decode_batch(detectors)
+        if decoder_type == "matching":
+            decoder = pymatching.Matching.from_detector_error_model(dem)
+        elif decoder_type == "bp_osd":
+            decoder = BPOSD(dem, max_bp_iters=5) #default = 20
+        else: 
+            raise Exception("not supported yet")
+
+        predicted = decoder.decode_batch(detectors)
         cnt = 0
         for i in range(len(predicted)):
             logical_errors = predicted[i] ^ observables[i]
@@ -367,7 +448,7 @@ if __name__ == "__main__":
         p_l_err = np.sqrt(p_l * (1 - p_l) / len(predicted))
         print(f"this is p = {p} and p_l = {p_l}")
         P_l.append(p_l)
-        P_l_err.append(p_l_err)
+        P_l_err.append(p_l_err)    
     
     plt.figure()
     plt.errorbar(
@@ -385,7 +466,7 @@ if __name__ == "__main__":
     plt.xscale("log")
     plt.yscale("log")
     plt.grid(True)
-    plt.savefig(f"P_vs_PL_{memory_type}_memory.png", dpi=300, bbox_inches="tight")
+    plt.savefig(f"P_vs_PL_{memory_type}_memory_S.png", dpi=300, bbox_inches="tight")
     plt.close()
 
     
