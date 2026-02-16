@@ -8,37 +8,14 @@ from stimbposd import BPOSD
 from surface_sim.layouts import ssd_code
 from surface_sim.models import CircuitNoiseModel
 from surface_sim import Detectors
-from surface_sim.experiments.small_stellated_dodecahedron_code import memory_experiment
-
-# layout = ssd_code()
-# model = CircuitNoiseModel(layout.qubit_inds)
-# detectors = Detectors.from_layouts(layout)
-
-# NUM_ROUNDS = 3
-# DATA_INIT = {q: 0 for q in layout.data_qubits}
-# ROT_BASIS = True # X basis
-# MEAS_RESET = True
-# PROB = 1e-5
-
-# model.setup.set_var_param("prob", PROB)
-# stim_circuit = memory_experiment(
-#     model,
-#     layout,
-#     detectors,
-#     num_rounds=NUM_ROUNDS,
-#     data_init=DATA_INIT,
-#     rot_basis=ROT_BASIS,
-#     anc_reset=MEAS_RESET,
-# )
-
-# print(stim_circuit)
-
+from surface_sim.experiments.small_stellated_dodecahedron_code import memory_experiment, repeated_h_like_experiment, repeated_s_like_experiment
 
 parser = argparse.ArgumentParser()
 
 parser.add_argument("--memory_type", type=str, default='z')
 parser.add_argument("--rounds", type=int, default=2)
 parser.add_argument("--decoder", type=str, default="matching")
+parser.add_argument("--experiment", type=str, default="no")
 
 args = parser.parse_args()
 
@@ -57,15 +34,40 @@ P_l_err = []
 for p in P:
     detectors = Detectors.from_layouts(layout)
     model.setup.set_var_param("prob", p)
-    ssd_circuit = memory_experiment(
-        model,
-        layout,
-        detectors,
-        num_rounds=NUM_ROUNDS,
-        data_init=DATA_INIT,
-        rot_basis=ROT_BASIS,
-        anc_reset=MEAS_RESET,
-    )
+    if args.experiment == "no":
+        ssd_circuit = memory_experiment(
+            model,
+            layout,
+            detectors,
+            num_rounds=NUM_ROUNDS,
+            data_init=DATA_INIT,
+            rot_basis=ROT_BASIS,
+            anc_reset=MEAS_RESET,
+        )
+    elif args.experiment == "h":
+        ssd_circuit = repeated_h_like_experiment(
+            model,
+            layout,
+            detectors,
+            NUM_ROUNDS,
+            1,
+            data_init=DATA_INIT,
+            rot_basis=ROT_BASIS,
+            anc_reset=MEAS_RESET,
+        )
+    elif args.experiment == "s":
+        ssd_circuit = repeated_s_like_experiment(
+            model,
+            layout,
+            detectors,
+            NUM_ROUNDS,
+            1,
+            data_init=DATA_INIT,
+            rot_basis=ROT_BASIS,
+            anc_reset=MEAS_RESET,
+        )
+    else:
+        raise Exception("experiment type not supported yet")
 
     svg = ssd_circuit.diagram(type="timeslice-svg")
     with open(f"circuit_{args.memory_type}_memory_p={p}.svg", "w") as f:
@@ -81,7 +83,7 @@ for p in P:
     if DECODER == "matching":
         decoder = pymatching.Matching.from_detector_error_model(dem)
     elif DECODER == "bp_osd":
-        decoder = BPOSD(dem, max_bp_iters=5) #default = 20
+        decoder = BPOSD(dem, max_bp_iters=1) #default = 20
     else: 
         raise Exception("not supported yet")
 
@@ -107,11 +109,11 @@ plt.errorbar(
     markersize=5,
     linestyle='-'
 )
-# plt.plot(P, P_l, marker='o')
+plt.title(f"P vs P_l {args.memory_type} memory + {args.experiment} gates")
 plt.xlabel("Physical error rate p")
 plt.ylabel("Logical error rate p_L")
 plt.xscale("log")
 plt.yscale("log")
 plt.grid(True)
-plt.savefig(f"P_vs_PL_{args.memory_type}_memory.png", dpi=300, bbox_inches="tight")
+plt.savefig(f"P_vs_PL_{args.memory_type}_memory_{args.experiment}_gates.png", dpi=300, bbox_inches="tight")
 plt.close()
