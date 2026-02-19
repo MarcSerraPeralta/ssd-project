@@ -442,12 +442,13 @@ if __name__ == "__main__":
         markersize=5,
         linestyle='-'
     )
+    plt.title(f"P vs P_l {args.memory_type} memory + S gates")
     plt.xlabel("Physical error rate p")
     plt.ylabel("Logical error rate p_L")
     plt.xscale("log")
     plt.yscale("log")
     plt.grid(True)
-    plt.savefig(f"P_vs_PL_{memory_type}_memory_S.png", dpi=300, bbox_inches="tight")
+    plt.savefig(f"P_vs_PL_MPP_{memory_type}_memory_S.png", dpi=300, bbox_inches="tight")
     plt.close()
 
     
