@@ -208,12 +208,14 @@ class SSD:
         if self.S_count and self.H_count:
             raise Exception("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
 
-        for q1, q2 in self.tau_0_pairs:
-            if q1 is not q2:
-                self.circuit.append("SWAP", [q1, q2])
+        self.circuit.append("H", self.data_qubits)
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
         self.circuit.append("TICK")
 
-        self.circuit.append("H", self.data_qubits)
+        for i in self.data_qubits:
+            if i < self.tau_0[i]:
+                self.circuit.append("SWAP", [i, self.tau_0[i]])
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
         self.circuit.append("TICK")
 
 
@@ -226,14 +228,18 @@ class SSD:
 
         A = [0, 10, 25]
         B = [2, 12, 28]
-        self.circuit.append("S", A)
-        self.circuit.append("S_DAG", B)
-        self.circuit.append("TICK")
 
         for i in self.data_qubits:
             if i < self.tau_0[i]:
                 self.circuit.append("CZ", [i, self.tau_0[i]])  
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
         self.circuit.append("TICK")
+
+        self.circuit.append("S", A)
+        self.circuit.append("S_DAG", B)
+        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
+        self.circuit.append("TICK")
+
 
 
     def find_set_in_list_of_sets(self, to_find: list, to_search_in: list):
@@ -241,6 +247,7 @@ class SSD:
             if set(to_find) == set(check):
                 return index
         raise Exception("didn't find a nice equivalent of your stabilizer")
+
 
 
     def _init(self):
@@ -271,8 +278,8 @@ class SSD:
             ][:-1], self.error_p)
             self.circuit.append("TICK")
 
-        self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
-        self.circuit.append("TICK")
+        # self.circuit.append("DEPOLARIZE1", self.qubits, self.error_p)
+        # self.circuit.append("TICK")
 
 
 
@@ -280,76 +287,78 @@ class SSD:
         if (self.H_count and self.S_count) or (self.prev_H_count and self.prev_S_count):
             raise Exception("NO!!!!!!!!!!!!!! BAD!!!!!!!!!!!!!!")
     
-        if self.memory_experiment_type == 'x':
-            for x_index, x_stab in enumerate(self.x_stab_qubits):
-                start_none = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index))]
-                start_H = [stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
-                start_S = [
-                    stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index)),
-                    stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))
-                ]
+        # if self.memory_experiment_type == 'x':
+        for x_index, x_stab in enumerate(self.x_stab_qubits):
+            start_none = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index))]
+            start_H = [stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
+            start_S = [
+                stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index)),
+                stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))
+            ]
 
-                prev_none = [stim.target_rec(-(self.n_x_stabilizers * 2 + self.n_z_stabilizers * 2 - x_index))]
-                prev_H = [stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
-                prev_S = [
-                    stim.target_rec(-(self.n_x_stabilizers * 2 + self.n_z_stabilizers * 2 - x_index)),
-                    stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))
-                ]
+            prev_none = [stim.target_rec(-(self.n_x_stabilizers * 2 + self.n_z_stabilizers * 2 - x_index))]
+            prev_H = [stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
+            prev_S = [
+                stim.target_rec(-(self.n_x_stabilizers * 2 + self.n_z_stabilizers * 2 - x_index)),
+                stim.target_rec(-(self.n_x_stabilizers + self.n_z_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))
+            ]
 
-                curr_none = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index))]
-                curr_H = [stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
-                curr_S = [
-                    stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index)),
-                    stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))               
-                ]
+            curr_none = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index))]
+            curr_H = [stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))]
+            curr_S = [
+                stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - x_index)),
+                stim.target_rec(-(self.n_z_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in x_stab], self.z_stab_qubits)))               
+            ]
 
-                if r == 0:
+            if r == 0:
+                if self.memory_experiment_type == 'x':
                     self.circuit.append("DETECTOR",
                         start_none if not self.H_count and not self.S_count
                         else start_H if self.H_count and not self.S_count
                         else start_S 
                     )
-                else:
-                    self.circuit.append("DETECTOR",
-                        (prev_none if not self.prev_H_count and not self.prev_S_count
-                        else prev_H if self.prev_H_count and not self.prev_S_count 
-                        else prev_S) 
-                        +
-                        (curr_none if not self.H_count and not self.S_count
-                        else curr_H if self.H_count and not self.S_count
-                        else curr_S)
-                    )
+            else:
+                self.circuit.append("DETECTOR",
+                    (prev_none if not self.prev_H_count and not self.prev_S_count
+                    else prev_H if self.prev_H_count and not self.prev_S_count 
+                    else prev_S) 
+                    +
+                    (curr_none if not self.H_count and not self.S_count
+                    else curr_H if self.H_count and not self.S_count
+                    else curr_S)
+                )
 
-        elif self.memory_experiment_type == 'z':
-            for z_index, z_stab in enumerate(self.z_stab_qubits):
-                start_none = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
-                start_H = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
-                start_S = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
+        # elif self.memory_experiment_type == 'z':
+        for z_index, z_stab in enumerate(self.z_stab_qubits):
+            start_none = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
+            start_H = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
+            start_S = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
 
-                prev_none = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers - z_index))]
-                prev_H = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
-                prev_S = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers - z_index))]
+            prev_none = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers - z_index))]
+            prev_H = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers * 2 - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
+            prev_S = [stim.target_rec(-(self.n_z_stabilizers * 2 + self.n_x_stabilizers - z_index))]
 
-                curr_none = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
-                curr_H = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
-                curr_S = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
+            curr_none = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
+            curr_H = [stim.target_rec(-(self.n_z_stabilizers + self.n_x_stabilizers - self.find_set_in_list_of_sets([self.tau_0[qubit] for qubit in z_stab], self.x_stab_qubits)))]
+            curr_S = [stim.target_rec(-(self.n_z_stabilizers - z_index))]
 
-                if r == 0:
+            if r == 0:
+                if self.memory_experiment_type == 'z':
                     self.circuit.append("DETECTOR",
                         start_none if not self.H_count and not self.S_count
                         else start_H if self.H_count and not self.S_count
                         else start_S 
                     )
-                else:
-                    self.circuit.append("DETECTOR",
-                        (prev_none if not self.prev_H_count and not self.prev_S_count
-                        else prev_H if self.prev_H_count and not self.prev_S_count
-                        else prev_S) 
-                        +
-                        (curr_none if not self.H_count and not self.S_count
-                        else curr_H if self.H_count and not self.S_count
-                        else curr_S)
-                    )
+            else:
+                self.circuit.append("DETECTOR",
+                    (prev_none if not self.prev_H_count and not self.prev_S_count
+                    else prev_H if self.prev_H_count and not self.prev_S_count
+                    else prev_S) 
+                    +
+                    (curr_none if not self.H_count and not self.S_count
+                    else curr_H if self.H_count and not self.S_count
+                    else curr_S)
+                )
 
             
 
@@ -400,12 +409,14 @@ class SSD:
 
         
 
-    def qec(self, rounds: int):
+    def qec(self, rounds: int, experiment: str):
         self._init()
 
         for r in range(rounds):
-            # self.H_gate()
-            self.S_gate()
+            if experiment == "H":
+                self.H_gate()
+            elif experiment == "S":
+                self.S_gate()
             self._cycle()
             self._add_detectors(r)
             self.prev_S_count = self.S_count
@@ -422,19 +433,21 @@ if __name__ == "__main__":
     parser.add_argument("--memory_type", type=str, default='z')
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--decoder", type=str, default="matching")
+    parser.add_argument("--experiment", type=str, default="no")
    
     args = parser.parse_args()
 
     memory_type = args.memory_type
     rounds = args.rounds
     decoder_type = args.decoder
+    experiment = args.experiment
 
     P = [0.1, 0.05, 0.01, 0.005, 0.001]
     P_l = []
     P_l_err = []
     for p in P:
         ssd = SSD(memory_type, p)
-        ssd.qec(rounds)
+        ssd.qec(rounds, experiment)
         # print(ssd.circuit)
 
         # svg = ssd.circuit.diagram(type="timeslice-svg")
@@ -448,10 +461,12 @@ if __name__ == "__main__":
         )
 
         dem = ssd.circuit.detector_error_model(decompose_errors=False)
-        for error in dem:
-            edge_weight = len([blah for blah in error.targets_copy() if blah.is_relative_detector_id()])
-            if edge_weight == 3:
-                print(error)
+        # print(dem)
+        # for error in dem:
+        #     edge_weight = len([blah for blah in error.targets_copy() if blah.is_relative_detector_id()])
+        #     if edge_weight >= 3:
+        #         print(error)
+        ssd.circuit.explain_detector_error_model_errors()
         if decoder_type == "matching":
             decoder = pymatching.Matching.from_detector_error_model(dem)
         elif decoder_type == "bp_osd":
@@ -482,13 +497,13 @@ if __name__ == "__main__":
         linestyle='-'
     )
     # plt.plot(P, P_l, marker='o')
-    plt.title(f"P vs P_l {args.rounds} rounds {args.memory_type} memory + S gates")
+    plt.title(f"P vs P_l {rounds} rounds {memory_type} memory + {experiment} gates")
     plt.xlabel("Physical error rate p")
     plt.ylabel("Logical error rate p_L")
     plt.xscale("log")
     plt.yscale("log")
     plt.grid(True)
-    plt.savefig(f"new_mpp_simulation/P_vs_PL_{args.rounds}_rounds_{memory_type}_memory_S_gates.png", dpi=300, bbox_inches="tight")
+    plt.savefig(f"new_mpp_both_stabs/P_vs_PL_{rounds}_rounds_{memory_type}_memory_{experiment}_gates.png", dpi=300, bbox_inches="tight")
     plt.close()
 
     

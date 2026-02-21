@@ -44,7 +44,7 @@ for p in P:
             rot_basis=ROT_BASIS,
             anc_reset=MEAS_RESET,
         )
-    elif args.experiment == "h":
+    elif args.experiment == "H":
         ssd_circuit = repeated_h_like_experiment(
             model,
             layout,
@@ -55,7 +55,7 @@ for p in P:
             rot_basis=ROT_BASIS,
             anc_reset=MEAS_RESET,
         )
-    elif args.experiment == "s":
+    elif args.experiment == "S":
         ssd_circuit = repeated_s_like_experiment(
             model,
             layout,
@@ -115,5 +115,5 @@ plt.ylabel("Logical error rate p_L")
 plt.xscale("log")
 plt.yscale("log")
 plt.grid(True)
-plt.savefig(f"P_vs_PL_{args.memory_type}_memory_{args.experiment}_gates.png", dpi=300, bbox_inches="tight")
+plt.savefig(f"marc_simulation/P_vs_PL_{args.memory_type}_memory_{args.experiment}_gates.png", dpi=300, bbox_inches="tight")
 plt.close()
