@@ -208,3 +208,5 @@ __marimo__/
 
 .idea/
 surface-sim/
+qec-util/
+.vscode/
