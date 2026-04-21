@@ -31,8 +31,8 @@ breuck_to_jochem_qubits = {
     30: 7
 }
 
-# tau_0 = (11, 1, 7, 15, 4, 25, 6, 2, 27, 16, 24, 0, 14, 21, 12, 3, 9, 17, 26, 29, 28, 13, 22, 23, 10, 5, 18, 8, 20, 19)
-tau_0 = (0, 14, 2, 16, 24, 22, 20, 23, 21, 19, 10, 17, 12, 26, 1, 29, 3, 11, 27, 9, 6, 8, 5, 7, 4, 25, 13, 18, 28, 15)
+tau_0 = (11, 1, 7, 15, 4, 25, 6, 2, 27, 16, 24, 0, 14, 21, 12, 3, 9, 17, 26, 29, 28, 13, 22, 23, 10, 5, 18, 8, 20, 19)
+# tau_0 = (0, 14, 2, 16, 24, 22, 20, 23, 21, 19, 10, 17, 12, 26, 1, 29, 3, 11, 27, 9, 6, 8, 5, 7, 4, 25, 13, 18, 28, 15) this is jochem's
 
 x_stab_qubits = [
     [20, 8, 5, 19, 18],  
@@ -63,6 +63,22 @@ z_stab_qubits = [
     [29, 28, 27, 26, 25],
     [12, 0, 19, 8, 16] 
 ]
+
+
+# z_stab_qubits = [
+#     [23, 14, 29, 17, 24],
+#     [18, 2, 20, 24, 25],
+#     [0, 1, 2, 3, 4],
+#     [12, 0, 19, 8, 16], 
+#     [11, 13, 14, 15, 16],
+#     [22, 10, 13, 23, 28],
+#     [29, 28, 27, 26, 25],
+#     [20, 3, 5, 21, 26],
+#     [4, 5, 6, 7, 8],
+#     [7, 9, 10, 11, 12],
+#     [21, 6, 9, 27, 22],
+#     [15, 17, 18, 19, 1],
+# ]
 
 def find_set_in_list_of_sets(to_find: list, to_search_in: list):
     for index, check in enumerate(to_search_in):
@@ -100,6 +116,23 @@ def generate_group(generators: list) -> set:
                 queue.append(new_permutation)
                 group.add(new_permutation)
     return group
+
+def tau_from_permutation(permutation: tuple) -> tuple:
+    return compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
+
+def generate_dualities(group: set) -> set:
+    dualities = set()
+    for permutation in group:
+        tau = tau_from_permutation(permutation)
+        dualities.add(tau)
+    return dualities
+
+def generate_HS_dualities(dualities60: set, group120: set) -> set:
+    HS_dualities = set()
+    for permutation in group120:
+        for tau in dualities60:
+            HS_dualities.add(compose_permutations(inverse(permutation), compose_permutations(tau, permutation)))
+    return HS_dualities
 
 
 a = (
@@ -150,36 +183,31 @@ c = (
 r = compose_permutations(permutation_as_mapping(a), permutation_as_mapping(b))
 s = compose_permutations(permutation_as_mapping(b), permutation_as_mapping(c))
 
-def get_correspondences(group: set) -> dict:
-    correspondences = {permutation: [] for permutation in group}
-    for permutation in group:
-        tau_i = compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
+def get_correspondences_X_to_Z(dualities: set) -> dict:
+    correspondences = {tau: [] for tau in dualities}
+    for tau in dualities:
         for x_stab in x_stab_qubits:
-            correspondences[permutation].append(find_set_in_list_of_sets([tau_i[qubit] for qubit in x_stab], z_stab_qubits))
-        # if permutation == tuple([i for i in range(N)]):
-        #     print(correspondences[permutation])
+            correspondences[tau].append(find_set_in_list_of_sets([tau[qubit] for qubit in x_stab], z_stab_qubits))
     return correspondences
 
-def get_qubits_H(permutation: tuple) -> dict:
-    tau_i = compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
+def get_correspondences_Z_to_X(dualities: set) -> dict:
+    correspondences = {tau: [] for tau in dualities}
+    for tau in dualities:
+        for z_stab in z_stab_qubits:
+            correspondences[tau].append(find_set_in_list_of_sets([tau[qubit] for qubit in z_stab], x_stab_qubits))
+    return correspondences
+
+def get_qubits_H(tau: tuple) -> dict:
     map_qubits = {}
     for i in range(1, 31):
-        if tau_i[i - 1] != i - 1:
-            map_qubits |= {f"D{i}": f"D{tau_i[i - 1] + 1}"}  
+        if tau[i - 1] != i - 1:
+            map_qubits |= {f"D{i}": f"D{tau[i - 1] + 1}"}  
         else:
             map_qubits |= {f"D{i}": None}
     return map_qubits
 
-def get_qubits_S(permutation: tuple) -> dict:
-    tau_i = compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
-    map_qubits = {}
-    for i in range(1, 31):
-        if tau_i[i - 1] != i - 1:
-            map_qubits |= {f"D{i}": f"D{tau_i[i - 1] + 1}"}  
-    return map_qubits
-
-def get_stabilizers_H(correspondences: dict, permutation: tuple) -> dict:
-    mapping = correspondences[permutation]
+def get_stabilizers_H(correspondences: dict, tau: tuple) -> dict:
+    mapping = correspondences[tau]
     map_stabs_H = {
         f"X{i}": {f"Z{mapping[i - 1] + 1}"} for i in range(1, 13)
     } | {
@@ -187,20 +215,12 @@ def get_stabilizers_H(correspondences: dict, permutation: tuple) -> dict:
     }
     return map_stabs_H
 
-def get_stabilizers_S(correspondences: dict, permutation: tuple) -> dict:
-    mapping = correspondences[permutation]
-    map_stabs_S = {
-        f"X{i}": {f"Z{mapping[i - 1] + 1}", f"X{i}"} for i in range(1, 13)
-    } | {
-        f"Z{i}": {f"Z{i}"} for i in range(1, 13)
-    }
-    return map_stabs_S
 
-def get_S_gates(permutation: tuple) -> tuple:
-    tau_i = compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
-    invariant_qubits = [i for i in range(30) if i == tau_i[i]]
+
+def get_S_gates(tau: tuple) -> tuple:
+    invariant_qubits = [i for i in range(30) if i == tau[i]]
     pairs = []
-    # I checked that, for every permutation, each x_stab has either 0 or 2 invariant qubits.
+    # I checked that, for every tau, each x_stab has either 0 or 2 invariant qubits.
     for x_stab in x_stab_qubits:
         pair = [qubit for qubit in x_stab if qubit in invariant_qubits]
         if pair:
@@ -233,21 +253,94 @@ def get_S_gates(permutation: tuple) -> tuple:
             if (q1x == q1 or q1x == q2 or q2x == q1 or q2x == q2) and ((q1x, q2x) not in checked) and ((q2x, q1x) not in checked):
                 queue.append(pair)
 
-    s_gates = {f"D{tau_i[qubit] + 1}" for qubit in A}
-    s_dag_gates = {f"D{tau_i[qubit] + 1}" for qubit in B}
+    s_gates = {f"D{tau[qubit] + 1}" for qubit in A}
+    s_dag_gates = {f"D{tau[qubit] + 1}" for qubit in B}
     return s_gates, s_dag_gates
 
+def get_qubits_S(tau: tuple) -> dict:
+    map_qubits = {}
+    for i in range(1, 31):
+        if tau[i - 1] != i - 1:
+            map_qubits |= {f"D{i}": f"D{tau[i - 1] + 1}"}  
+    return map_qubits
+
+def get_stabilizers_S(correspondences: dict, tau: tuple) -> dict:
+    mapping = correspondences[tau]
+    map_stabs_S = {
+        f"X{i}": {f"Z{mapping[i - 1] + 1}", f"X{i}"} for i in range(1, 13)
+    } | {
+        f"Z{i}": {f"Z{i}"} for i in range(1, 13)
+    }
+    return map_stabs_S
+
+
+
+def get_HS_gates(tau: tuple) -> tuple:
+    return get_S_gates(tau)
+
+def get_qubits_HS(tau: tuple) -> dict:
+    return get_qubits_S(tau)
+
+def get_stabilizers_HS(correspondences: dict, tau: tuple) -> dict:
+    mapping = correspondences[tau]
+    map_stabs_HS = {
+        f"X{i}": {f"X{i}"} for i in range(1, 13)
+    } | {
+        f"Z{i}": {f"X{mapping[i - 1] + 1}", f"Z{i}"} for i in range(1, 13)
+    }
+    return map_stabs_HS
+
+
+
 if __name__ == "__main__":
-    generators = [r, s]
-    group = generate_group(generators)
-    correspondences = get_correspondences(group)
-    map_stabs_H = get_stabilizers_H(correspondences, tuple([i for i in range(N)]))
-    map_stabs_S = get_stabilizers_S(correspondences, tuple([i for i in range(N)]))
-    map_qubits = get_qubits_S(tuple([i for i in range(N)]))
+    group60 = generate_group([r, s])
+    group120 = generate_group([r, s, tau_0])
+    dualities = generate_dualities(group60)
+    HS_dualities = generate_HS_dualities(dualities, group120)
+
+    # correspondences_X_to_Z = get_correspondences_X_to_Z(dualities)
+    # correspondences_Z_to_X = get_correspondences_Z_to_X(HS_dualities)
+
+    print(len(dualities))
+    print(len(HS_dualities))
+    for d in dualities:
+        if d not in HS_dualities:
+            print("A DIFFERENCE")
 
 
-    s_gates, s_dag_gates = get_S_gates(tuple([i for i in range(N)]))
-    # print(s_gates)
-    # print(s_dag_gates)
+    x_set = [set(x) for x in x_stab_qubits]
+    z_set = [set(z) for z in z_stab_qubits]
 
-    # print(map_qubits)
+    sa = permutation_as_mapping(a)
+    sb = permutation_as_mapping(b)
+    sc = permutation_as_mapping(c)
+    print("X STABS")
+    for x_stab in x_stab_qubits:
+        if set([sc[qubit] for qubit in x_stab]) not in x_set:
+            print([sc[qubit] for qubit in x_stab])
+    
+    print("Z STABS")
+    for z_stab in z_stab_qubits:
+        if set([sc[qubit] for qubit in z_stab]) not in z_set:
+            print([sc[qubit] for qubit in z_stab])
+
+    print(r)
+    print(s)
+
+
+
+    # for tau in HS_dualities:
+    #     map_stabs_HS = get_stabilizers_HS(correspondences_Z_to_X, tau)
+    #     print(map_stabs_HS)
+
+
+    # swap_pairs = get_qubits_H(tau_from_permutation(tuple([i for i in range(N)])))
+    # cz_pairs = get_qubits_S(tau_from_permutation(tuple([i for i in range(N)])))
+    # print(swap_pairs)
+
+    # map_stabs_H = get_stabilizers_H(correspondences_X_to_Z, tau_from_permutation(tuple([i for i in range(N)])))
+    # print(map_stabs_H)
+    # print("-------------")
+    # map_stabs_S = get_stabilizers_S(correspondences_X_to_Z, tau_from_permutation(tuple([i for i in range(N)])))
+    # print(map_stabs_S)
+ 
