@@ -79,101 +79,103 @@ swap_gates := [
 
 
 
-fixed_random_gates := [[ [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ], 
-    [ 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2) ] ],
-    [ [ Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2) ], [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], [ Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ] ],
-    [ [ 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0 ], [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0 ], [ 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2) ] ],
-    [ [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ], 
-    [ Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], [ Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ] ],
-    [ [ 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0 ], [ 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2) ], [ 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2) ], 
-    [ 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ], [ Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ], 
-    [ 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0 ] ],
-    [ [ 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], 
-    [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], [ Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0 ], [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ] ],
-    [ [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2) ], [ Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0 ], 
-    [ 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ], [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ], 
-    [ Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0 ] ],
-    [ [ Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ], 
-    [ 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2) ], [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2) ], 
-    [ 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0 ], 
-    [ 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2) ] ],
-    [ [ 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], [ Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0 ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], 
-    [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0 ], 
-    [ 0*Z(2), 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0 ], [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ] ],
-    [ [ Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0 ], [ 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), 0*Z(2) ], 
-    [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2) ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0 ], 
-    [ Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2) ], [ 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0, Z(2)^0 ], 
-    [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, 0*Z(2), Z(2)^0, 0*Z(2), Z(2)^0 ], [ Z(2)^0, 0*Z(2), Z(2)^0, Z(2)^0, Z(2)^0, 0*Z(2), 0*Z(2), Z(2)^0 ] ]];
-
-
-
-
 f := GF(2);
 G := Sp(8, 2);
 
-gens_ssd := [h_like, s_like, sigma_r, sigma_s];
 gens_sc := Concatenation(h_gates, s_gates, cz_gates, swap_gates);
-
-G_ssd := Group(gens_ssd);
-SetSize(G_ssd, 47377612800);
-F_ssd := FreeGroup(Length(gens_ssd));
 
 G_sc := Group(gens_sc);
 SetSize(G_sc, 47377612800);
 F_sc := FreeGroup(Length(gens_sc));
 
-phi_ssd := GroupHomomorphismByImages(F_ssd, G_ssd, GeneratorsOfGroup(F_ssd), gens_ssd);
 phi_sc := GroupHomomorphismByImages(F_sc, G_sc, GeneratorsOfGroup(F_sc), gens_sc);
 
-wts_ssd := [0, 1, 0, 0];
 wts_sc := Concatenation(List([1..4], i -> 0), List([1..4], i -> 1), List([1..6], i -> 1), List([1..3], i -> 0));
 
 # basic_gates := [h_gates[4], h_gates[3], h_gates[2], h_gates[1]];
-
-for i in [1..100] do
-    Print("-------------------", i, "th matrix--------------------\n");
-    M := Random(G_ssd);
-    AppendTo("random_matrices.txt", "\n", M);
-
-    # Print("Here is their factorization using G: \n");
-    # word_G := Factorization(G, M);
-    # Print(word_G, "\n");
-
-    Print("Here is the factorization for the SSD: \n");
-    # word_ssd := Factorization(G_ssd, M : weights := wts_ssd);
-    word_ssd := PreImagesRepresentative(phi_ssd, M);
-    # word_ssd := ReducedWord(word_ssd);
-    Print(word_ssd, "\n");
-
-    letters_ssd := LetterRepAssocWord(word_ssd);
-    count_ssd := Number(letters_ssd, x -> AbsInt(x) = 2);
-    AppendTo("cnt_ssd.txt", count_ssd, "\n");
+# AppendTo("random_matrices.py", "import numpy as np\n\nmatrices = [\n");
 
 
-    Print("Here is the factorization for the surface code: \n");
-    # word_sc := Factorization(G_sc, M : weights := wts_sc);
-    word_sc := PreImagesRepresentative(phi_sc, M);
-    # word_sc := ReducedWord(word_sc);
-    Print(word_sc, "\n");
 
-    letters_sc := LetterRepAssocWord(word_sc);
-    count_sc := Number(letters_sc, x -> AbsInt(x) = 5) + Number(letters_sc, x -> AbsInt(x) = 6) + Number(letters_sc, x -> AbsInt(x) = 7) + Number(letters_sc, x -> AbsInt(x) = 8) + Number(letters_sc, x -> AbsInt(x) = 9) + Number(letters_sc, x -> AbsInt(x) = 10) + Number(letters_sc, x -> AbsInt(x) = 11) + Number(letters_sc, x -> AbsInt(x) = 12) + Number(letters_sc, x -> AbsInt(x) = 13) + Number(letters_sc, x -> AbsInt(x) = 14);
-    AppendTo("cnt_sc.txt", count_sc, "\n");
+
+
+
+n := 4;
+
+S4 := SymmetricGroup(n);
+elements := Elements(S4);
+
+symplecticPerms := [];
+
+for sig in elements do
+    # Create the 4x4 permutation matrix P
+    P_mat := PermutationMat(sig, n, f);
+    
+    # Create an 8x8 zero matrix over GF(2)
+    M := NullMat(2*n, 2*n, f);
+    
+    # Manually fill the blocks: Top-Left and Bottom-Right
+    # This avoids the BlockMatrix object type issues entirely
+    for i in [1..n] do
+        for j in [1..n] do
+            M[i][j] := P_mat[i][j];         # X-sector permutation
+            M[i+n][j+n] := P_mat[i][j];     # Z-sector permutation
+        od;
+    od;
+    Add(symplecticPerms, M);
 od;
 
-AppendTo("random_matrices.txt", "\n-------------------------------\n");
+Print("Successfully generated ", Size(symplecticPerms), " matrices.\n");
+
+
+
+
+
+
+
+Read("random_matrices.g");
+i := 1;
+for M in matrices do
+    Print("-------------------", i, "th matrix--------------------\n");
+    i := i + 1;
+    count_sc := 10000000000;
+    for perm in symplecticPerms do
+        word_sc := PreImagesRepresentative(phi_sc, perm * M);
+        # Print(word_sc, "\n");
+
+        letters_sc := LetterRepAssocWord(word_sc);
+        count_sc := Minimum(count_sc, Number(letters_sc, x -> AbsInt(x) = 5) + Number(letters_sc, x -> AbsInt(x) = 6) + Number(letters_sc, x -> AbsInt(x) = 7) + Number(letters_sc, x -> AbsInt(x) = 8) + Number(letters_sc, x -> AbsInt(x) = 9) + Number(letters_sc, x -> AbsInt(x) = 10) + Number(letters_sc, x -> AbsInt(x) = 11) + Number(letters_sc, x -> AbsInt(x) = 12) + Number(letters_sc, x -> AbsInt(x) = 13) + Number(letters_sc, x -> AbsInt(x) = 14));
+    od;
+    AppendTo("cnt_sc.txt", count_sc, "\n");
+
+od;
+
+
+
+
+
+
+
+
+# AppendTo("random_matrices.py", "]\n");
+# # AppendTo("random_matrices.txt", "\n-------------------------------\n");
+
+
+
+# M := Random(G_ssd);
+
+
+    # # Sanitize matrix entries so Python can parse them
+    # clean_mat := List(M, row -> List(row, function(x)
+    #     if IsFFE(x) then 
+    #         return IntFFE(x); # Converts Finite Field elements to regular integers
+    #     fi;
+    #     return x; # Integers and Rationals (e.g., 2/3) will transfer perfectly
+    # end));
+    
+    # # Append the matrix formatted cleanly as a NumPy array
+    # AppendTo("random_matrices.py", "    np.array(", clean_mat, "),\n");
+    
+
+
+    # AppendTo("random_matrices.txt", "\n", M);

@@ -118,6 +118,11 @@ def generate_group(generators: list) -> set:
     return group
 
 def tau_from_permutation(permutation: tuple) -> tuple:
+    print("im here")
+    if inverse(permutation) != permutation:
+        print("THE PERMUTATION IS NOT SELF-INVERSE")
+        print(f"perm = {permutation}")
+        print(f"inv = {inverse(permutation)}")
     return compose_permutations(inverse(permutation), compose_permutations(tau_0, permutation))
 
 def generate_dualities(group: set) -> set:
