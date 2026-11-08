@@ -100,7 +100,7 @@ if __name__ == "__main__":
 
     types = ["gate"]
     bases = ["X", "Z"]
-    gates = ["mac"]
+    gates = ["S", "H"]
     print("ONLY HS CAREFUL AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
     folder_path = Path('../schedules/')
