@@ -106,9 +106,12 @@ def build_circuit(gate_index: int, prob: float):
 
     GATE_TO_ITERATOR = gate_to_iterator.copy()
     # schedule = build_schedule(layout, GATE_TO_ITERATOR, gates[gate_index])
-    schedule = build_schedule(layout, gate_to_iterator, [0])
+    schedule = build_schedule(layout, gate_to_iterator, [10])
 
     ssd_circuit = experiment_from_schedule(schedule, model, detectors)
+    diagram = ssd_circuit.diagram("timeslice-svg")
+    with open("ssd_timeslice_diagram.svg", "w") as f:
+        f.write(str(diagram))
     with open(f"ssd_circuit_test.txt", "a") as file:
         file.write(str(ssd_circuit))
     # with open(f"circuits/ssd/gate_{gate_index}_prob_{prob}.txt", "a") as file:

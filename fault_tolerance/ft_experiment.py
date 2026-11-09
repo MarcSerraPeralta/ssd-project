@@ -100,11 +100,10 @@ if __name__ == "__main__":
 
     types = ["gate"]
     bases = ["X", "Z"]
-    gates = ["S", "H"]
-    print("ONLY HS CAREFUL AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+    gates = ["S", "HS"]
 
     folder_path = Path('../schedules/')
-    checked_schedules =  "mac/checked_schedules.txt"
+    # checked_schedules =  "mac/checked_schedules.txt"
     good_schedules = "mac/good_schedules.txt"
 
     with open('slow/good_schedules.txt', 'r') as f:
@@ -178,8 +177,6 @@ if __name__ == "__main__":
 
                                 dem = ssd_circuit.detector_error_model(decompose_errors=False)
 
-                                # print(ssd_circuit)
-
                                 circuit_distance = get_circuit_distance(dem)[0]
                                 # print(f"THE CIRCUIT DISTANCE IS: {circuit_distance}")
                                 if circuit_distance < 3:
@@ -188,13 +185,13 @@ if __name__ == "__main__":
             # print(f"IS IT GOOD? {is_good}")
             # with open(checked_schedules, 'a') as checked:
             #     checked.write(f"{file_path.name}\n")
-            # with open(good_schedules, 'a') as good:
-            #     if is_good:
-            #         good.write(f"{file_path.name}\n")
-            print("DOOOOOOOOOOOOOOOOONEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE--------------------------------------------------------------------------------------------------------------------------------------------------")
-            print(f"checked schedule: {file_path.name}")
-            if is_good:
-                print(f"good schedule!!!!!!!!!!1")
+            with open(good_schedules, 'a') as good:
+                if is_good:
+                    good.write(f"{file_path.name}\n")
+            # print("DOOOOOOOOOOOOOOOOONEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE--------------------------------------------------------------------------------------------------------------------------------------------------")
+            # print(f"checked schedule: {file_path.name}")
+            # if is_good:
+            #     print(f"good schedule!!!!!!!!!!1")
     
         except Exception as e:
             print(f"Failed to process {file_path.name}: {e}")

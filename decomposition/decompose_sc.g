@@ -151,8 +151,8 @@ for M in matrices do
         fi;
         # count_sc := Minimum(count_sc, Number(letters_sc, x -> AbsInt(x) = 5) + Number(letters_sc, x -> AbsInt(x) = 6) + Number(letters_sc, x -> AbsInt(x) = 7) + Number(letters_sc, x -> AbsInt(x) = 8) + Number(letters_sc, x -> AbsInt(x) = 9) + Number(letters_sc, x -> AbsInt(x) = 10) + Number(letters_sc, x -> AbsInt(x) = 11) + Number(letters_sc, x -> AbsInt(x) = 12) + Number(letters_sc, x -> AbsInt(x) = 13) + Number(letters_sc, x -> AbsInt(x) = 14));
     od;
-    AppendTo("results/min_decomposition_sc.txt", "matrix ", i, ", decomposition ", min_decomposition, "\n");
-    AppendTo("results/cnt_sc.txt", min_cnt, "\n");
+    AppendTo("results/min_decomposition_sc_xcx.txt", "matrix ", i, ", decomposition ", min_decomposition, "\n");
+    AppendTo("results/cnt_sc_xcx.txt", min_cnt, "\n");
     i := i + 1;
 od;
 

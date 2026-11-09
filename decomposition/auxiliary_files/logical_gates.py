@@ -167,7 +167,7 @@ def multiply_matrices(matrix_a, matrix_b):
         for row_a in matrix_a
     ]
 
-print(multiply_matrices(sigma_a, sigma_b))
+# print(multiply_matrices(sigma_a, sigma_b))
 
 
 
