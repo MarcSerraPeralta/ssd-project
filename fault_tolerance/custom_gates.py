@@ -1,5 +1,5 @@
 from surface_sim.layouts.layout import Layout
-from permutations import get_qubits_H, get_stabilizers_H, get_qubits_S, get_stabilizers_S, get_S_gates, get_qubits_HS, get_stabilizers_HS, get_HS_gates, r, s, tau_0
+from aux import get_qubits_H, get_stabilizers_H, get_qubits_S, get_stabilizers_S, get_S_gates, get_qubits_HSH, get_stabilizers_HSH, get_HSH_gates, r, s, tau_0
 
 def construct_set_h(correspondences: dict, tau: tuple):
     swap_pairs_out = get_qubits_H(tau)
@@ -16,7 +16,7 @@ def construct_set_h(correspondences: dict, tau: tuple):
         anc_qubits = layout.anc_qubits
         gate_label = "log_fold_trans_h"
 
-        # this dictionaries have been precomputed
+        # these dictionaries have been precomputed
         swap_pairs = swap_pairs_out
         map_stabs_H = map_stabs_H_out
 
@@ -56,7 +56,7 @@ def construct_set_s(correspondences: dict, dualities: list, index: int):
         anc_qubits = layout.anc_qubits
         gate_label = f"log_fold_trans_s{index}"
 
-        # this dictionaries have been precomputed
+        # these dictionaries have been precomputed
         s_gates, s_dag_gates = s_gates_out, s_dag_gates_out
         cz_pairs = cz_pairs_out
         map_stabs_S = map_stabs_S_out
@@ -88,9 +88,9 @@ def construct_set_s(correspondences: dict, dualities: list, index: int):
 
 def construct_set_hs(correspondences: dict, dualities: list, index: int):
     tau = dualities[index]
-    s_gates_out, s_dag_gates_out = get_HS_gates(tau)
-    cz_pairs_out = get_qubits_HS(tau)
-    map_stabs_HS_out = get_stabilizers_HS(correspondences, tau)
+    s_gates_out, s_dag_gates_out = get_HSH_gates(tau)
+    cz_pairs_out = get_qubits_HSH(tau)
+    map_stabs_HSH_out = get_stabilizers_HSH(correspondences, tau)
 
     def set_fold_trans_hs(layout: Layout, index: int) -> None:
         if layout.code != "small_stellated_dodecahedron_code":
@@ -103,10 +103,10 @@ def construct_set_hs(correspondences: dict, dualities: list, index: int):
         anc_qubits = layout.anc_qubits
         gate_label = f"log_fold_trans_hs{index}"
 
-        # this dictionaries have been precomputed
+        # these dictionaries have been precomputed
         s_gates, s_dag_gates = s_gates_out, s_dag_gates_out
         cz_pairs = cz_pairs_out
-        map_stabs_HS = map_stabs_HS_out
+        map_stabs_HSH = map_stabs_HSH_out
 
         # Store logical gate information to the data qubits
         for qubit in data_qubits:
@@ -126,8 +126,8 @@ def construct_set_hs(correspondences: dict, dualities: list, index: int):
                 gate_label,
                 anc_qubit,
                 {
-                    "new_stab_gen": list(map_stabs_HS[anc_qubit]),
-                    "new_stab_gen_inv": list(map_stabs_HS[anc_qubit]),
+                    "new_stab_gen": list(map_stabs_HSH[anc_qubit]),
+                    "new_stab_gen_inv": list(map_stabs_HSH[anc_qubit]),
                 },
             )
         return

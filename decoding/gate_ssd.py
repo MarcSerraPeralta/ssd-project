@@ -34,7 +34,7 @@ from surface_sim.circuit_blocks.decorators import noiseless, LogOpCallable
 from surface_sim.experiments.arbitrary_experiment import schedule_from_instructions, experiment_from_schedule
 from surface_sim.layouts.layout import Layout
 
-from fault_tolerance.permutations import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, get_qubits_H, get_stabilizers_H, get_qubits_S, get_stabilizers_S, get_S_gates, get_qubits_HS, get_stabilizers_HS, get_HS_gates, r, s, tau_0
+from fault_tolerance.aux import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, get_qubits_H, get_stabilizers_H, get_qubits_S, get_stabilizers_S, get_S_gates, get_qubits_HS, get_stabilizers_HS, get_HS_gates, r, s, tau_0
 from fault_tolerance.custom_gates import construct_set_hs, construct_set_s
 
 
