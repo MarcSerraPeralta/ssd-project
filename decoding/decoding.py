@@ -12,6 +12,9 @@ shot_cnts = [10000000, 10000000, 10000000, 1000000, 100000, 10000, 10000]
 
 
 def find_best_gamma(dem):
+    """
+    Finds the best gamma parameter in the range [0.05, 0.1] with increments of 0.005.
+    """
     mats = detector_error_model_to_check_matrices(dem)
     check_matrix = mats.check_matrix
     observables_matrix = mats.observables_matrix
@@ -55,6 +58,9 @@ def find_best_gamma(dem):
 
 
 def simulate_log_op_from_circuit(code: str, circuit_index: int, prob: float):
+    """
+    Decodes the circuit using BPOSD with the optimal gamma parameter.
+    """
     circuit = stim.Circuit.from_file(f"../decomposition/circuits/{code}/gate_{circuit_index}_prob_{prob}.txt")
 
     start_time = time.time()

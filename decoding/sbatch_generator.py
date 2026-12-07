@@ -1,7 +1,5 @@
-start_index = 0
-stop_index = 10
-
-code = f"""#!/bin/bash
+def generate_script(start_index: int, stop_index: int) -> str:
+    return f"""#!/bin/bash
 
 #SBATCH --job-name="gate_ssd"
 #SBATCH --time=30:00:00
@@ -20,9 +18,9 @@ srun python ../decoding/scripts_ssd/decoding_{start_index}_{stop_index}.py --exp
 
 
 if __name__ == "__main__":
-    for i in range (0, 500, 10):
-        j = i + 10
-        start_index = i
-        stop_index = j
-        with open(f"runs_ssd/run_{i}_{j}.sh", "w") as file:
-            file.write(code)
+    for start_index in range (0, 20, 10):
+        stop_index = start_index + 10
+        with open(f"runs_ssd/run_{start_index}_{stop_index}.sh", "w") as file:
+            file.write(generate_script(start_index, stop_index))
+
+# 2 changes for sc -> change "scripts_ssd" to "scripts_sc" in the text code; change runs_ssd to runs_sc

@@ -8,7 +8,7 @@ root_dir = Path(__file__).resolve().parent.parent
 if str(root_dir) not in sys.path:
     sys.path.append(str(root_dir))
 
-# Add fault_tolerance so 'custom_gates.py' can find 'permutations' directly
+# Add fault_tolerance so 'custom_gates.py' can find 'aux.py' directly
 fault_tolerance_dir = root_dir / "fault_tolerance"
 if str(fault_tolerance_dir) not in sys.path:
     sys.path.append(str(fault_tolerance_dir))
@@ -21,7 +21,7 @@ from surface_sim.circuit_blocks.decorators import noiseless, LogOpCallable
 from surface_sim.experiments.arbitrary_experiment import schedule_from_instructions, experiment_from_schedule
 from surface_sim.layouts.layout import Layout
 
-from fault_tolerance.aux import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, get_qubits_H, get_stabilizers_H, get_qubits_S, get_stabilizers_S, get_S_gates, get_qubits_HS, get_stabilizers_HS, get_HS_gates, r, s, tau_0
+from fault_tolerance.aux import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, r, s
 from fault_tolerance.custom_gates import construct_set_hs, construct_set_s
 
 from results.min_decomposition_ssd import decompositions_ssd as gates
@@ -32,7 +32,12 @@ with open(file_path, 'rb') as f:
     INTERACTION_ORDER = pickle.load(f)
 
 
+
 def build_schedule(layout: Layout, gate_to_iterator: dict[str, LogOpCallable], fold_trans_gate_indices: list):
+    """
+    Builds a schedule from a list of gate indices. 
+    The gate indices represent specific S gates (indices 0 to 9) and HSH gates (indices 10 to 19).
+    """
     group60 = generate_group([r, s])
     dualities = generate_dualities(group60)
 
@@ -96,7 +101,12 @@ def build_schedule(layout: Layout, gate_to_iterator: dict[str, LogOpCallable], f
 
     return schedule_from_instructions(instructions)
 
+
+
 def build_circuit(gate_index: int, prob: float):
+    """
+    Builds a circuit for the gate_indexth gate in decompositions_ssd.
+    """
     layout = ssd_code(interaction_order=INTERACTION_ORDER)
 
     model = MovableQubitsCircuitNoiseModel(layout.qubit_inds)
@@ -105,17 +115,12 @@ def build_circuit(gate_index: int, prob: float):
     detectors = Detectors.from_layouts(layout)
 
     GATE_TO_ITERATOR = gate_to_iterator.copy()
-    # schedule = build_schedule(layout, GATE_TO_ITERATOR, gates[gate_index])
-    schedule = build_schedule(layout, gate_to_iterator, [10])
+    schedule = build_schedule(layout, GATE_TO_ITERATOR, gates[gate_index])
 
     ssd_circuit = experiment_from_schedule(schedule, model, detectors)
-    diagram = ssd_circuit.diagram("timeslice-svg")
-    with open("ssd_timeslice_diagram.svg", "w") as f:
-        f.write(str(diagram))
-    with open(f"ssd_circuit_test.txt", "a") as file:
+    with open(f"circuits/ssd/gate_{gate_index}_prob_{prob}.txt", "a") as file:
         file.write(str(ssd_circuit))
-    # with open(f"circuits/ssd/gate_{gate_index}_prob_{prob}.txt", "a") as file:
-    #     file.write(str(ssd_circuit))
+
 
 
 if __name__ == "__main__":

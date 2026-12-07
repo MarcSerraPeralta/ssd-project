@@ -2,50 +2,8 @@ import numpy as np
 from functools import reduce
 from operator import xor
 
-h_like = [
-    [0, 0, 0, 0,   0, 1, 0, 0],
-    [0, 0, 0, 0,   1, 0, 0, 0],
-    [0, 0, 0, 0,   0, 0, 1, 1],
-    [0, 0, 0, 0,   0, 0, 1, 0],
 
-    [0, 1, 0, 0,   0, 0, 0, 0],
-    [1, 0, 0, 0,   0, 0, 0, 0],
-    [0, 0, 0, 1,   0, 0, 0, 0],
-    [0, 0, 1, 1,   0, 0, 0, 0],
-]
-s_like = [
-    [1, 0, 0, 0,   0, 0, 0, 0],
-    [0, 1, 0, 0,   0, 0, 0, 0],
-    [0, 0, 1, 0,   0, 0, 0, 0],
-    [0, 0, 0, 1,   0, 0, 0, 0],
-
-    [0, 1, 0, 0,   1, 0, 0, 0],
-    [1, 0, 0, 0,   0, 1, 0, 0],
-    [0, 0, 0, 1,   0, 0, 1, 0],
-    [0, 0, 1, 1,   0, 0, 0, 1],
-]
-sigma_r = [
-    [1, 0, 1, 0,   0, 0, 0, 0],
-    [1, 0, 1, 1,   0, 0, 0, 0],
-    [0, 1, 0, 1,   0, 0, 0, 0],
-    [1, 0, 0, 0,   0, 0, 0, 0],
-
-    [0, 0, 0, 0,   0, 1, 1, 1],
-    [0, 0, 0, 0,   0, 1, 0, 1],
-    [0, 0, 0, 0,   0, 1, 0, 0],
-    [0, 0, 0, 0,   1, 0, 1, 0],
-]
-sigma_s = [
-    [0, 0, 0, 1,   0, 0, 0, 0],
-    [1, 1, 1, 1,   0, 0, 0, 0],
-    [0, 1, 0, 1,   0, 0, 0, 0],
-    [1, 1, 0, 0,   0, 0, 0, 0],
-
-    [0, 0, 0, 0,   1, 1, 1, 1],
-    [0, 0, 0, 0,   0, 0, 1, 0],
-    [0, 0, 0, 0,   1, 1, 0, 0],
-    [0, 0, 0, 0,   1, 0, 1, 0],
-]
+# THIS FILE IS USED TO DETERMINE THE CORRECT REDUCED MATRICES. IT IS NOT RELEVANT OTHERWISE. Ignore it for now.
 
  
 def find_bit_string_sum(s_str, A_strs):
@@ -56,14 +14,12 @@ def find_bit_string_sum(s_str, A_strs):
         A.append((int(x, 2), x))
 
     basis = []
-    # basis_components stores which original strings from A make up each basis element
-    basis_components = []
 
     for val, original in A:
         current_val = val
         current_components = [original]
         
-        for i, (b_val, b_comp) in enumerate(basis):
+        for (b_val, b_comp) in basis:
             # If the current value has the same highest bit as a basis element, XOR them
             if (current_val ^ b_val) < current_val:
                 current_val ^= b_val
@@ -95,7 +51,10 @@ def find_bit_string_sum(s_str, A_strs):
     else:
         return None # No combination found
 
-def bs_from_positions(positions: set):
+def bitstring_from_positions(positions: set):
+    """
+    Encodes a set of data qubits as a bitstring.
+    """
     str = ""
     for i in range(1, 31):
         if i in positions:
@@ -104,7 +63,10 @@ def bs_from_positions(positions: set):
             str += "0"
     return str
 
-def positions_from_bs(bs: str):
+def positions_from_bitstring(bs: str):
+    """
+    Decodes a bitstring into a set of data qubits.
+    """
     positions = []
     for i, ch in enumerate(bs):
         if ch == "1":
@@ -112,7 +74,7 @@ def positions_from_bs(bs: str):
     return positions
 
 
-
+# These are the data qubits that each logical operator is composed of. Follows Broshuis qubit indexing.
 z_log = [ 
     {},
     {1, 7, 9},
@@ -136,7 +98,7 @@ x_log = [
     {1, 6, 11, 10, 13, 17, 9, 16, 27}
 ]
 
-
+# When restricting the logical space to only 4 logical qubits, V_z and V_x tell us which old logicals compose the new ones.
 V_z_paper = [
     [0, 1, 0, 0, 1, 0, 0, 0],
     [0, 1, 1, 0, 0, 0, 0, 0],
@@ -165,7 +127,7 @@ V_x_email = [
 ]
 V_x = V_x_paper
 
-
+# The logical operators of the reduced subspace, as sets of data qubits.
 start_z_reduced = [{}] + [
     reduce(xor, [z_log[j + 1] for j in range(len(V_z[i])) if V_z[i][j] == 1]) for i in range(4)
 ]
@@ -173,7 +135,7 @@ start_x_reduced = [{}] + [
     reduce(xor, [x_log[j + 1] for j in range(len(V_x[i])) if V_x[i][j] == 1]) for i in range(4)
 ]
 
-
+# The logical Z operators of the non-reduced subspace, as sets of qubits, after applying sigma_r.
 start_z_sigma_r = [
     {},
     z_log[2] ^ z_log[3] ^ z_log[8],
@@ -185,9 +147,11 @@ start_z_sigma_r = [
     z_log[1] ^ z_log[3] ^ z_log[5] ^ z_log[6],
     z_log[1] ^ z_log[3] ^ z_log[4] ^ z_log[8],
 ]
+# The logical Z operators of the reduced subspace, as sets of qubits, after applying sigma_r.
 start_z_reduced_sigma_r = [
     reduce(xor, [start_z_sigma_r[j + 1] for j in range(len(V_z[i])) if V_z[i][j] == 1]) for i in range(4)
 ]
+# The logical X operators of the non-reduced subspace, as sets of qubits, after applying sigma_r.
 start_x_sigma_r = [
     {},
     x_log[2],
@@ -199,11 +163,12 @@ start_x_sigma_r = [
     x_log[2] ^ x_log[4] ^ x_log[6] ^ x_log[7] ^ x_log[8],
     x_log[2] ^ x_log[3] ^ x_log[6] ^ x_log[7],
 ]
+# The logical X operators of the reduced subspace, as sets of qubits, after applying sigma_r.
 start_x_reduced_sigma_r = [
     reduce(xor, [start_x_sigma_r[j + 1] for j in range(len(V_x[i])) if V_x[i][j] == 1]) for i in range(4)
 ]
 
-
+# Same as above for sigma_s.
 start_z_sigma_s = [
     {},
     z_log[2] ^ z_log[3] ^ z_log[8],
@@ -234,16 +199,17 @@ start_x_reduced_sigma_s = [
 ]
 
 
+# The values above written as bitstrings.
+start_z_reduced_strings = [bitstring_from_positions(positions) for positions in start_z_reduced]
+start_x_reduced_strings = [bitstring_from_positions(positions) for positions in start_x_reduced]
+start_z_reduced_sigma_r_strings = [bitstring_from_positions(positions) for positions in start_z_reduced_sigma_r]
+start_x_reduced_sigma_r_strings = [bitstring_from_positions(positions) for positions in start_x_reduced_sigma_r]
+start_z_reduced_sigma_s_strings = [bitstring_from_positions(positions) for positions in start_z_reduced_sigma_s]
+start_x_reduced_sigma_s_strings = [bitstring_from_positions(positions) for positions in start_x_reduced_sigma_s]
 
-start_z_reduced_strings = [bs_from_positions(positions) for positions in start_z_reduced]
-start_x_reduced_strings = [bs_from_positions(positions) for positions in start_x_reduced]
-start_z_reduced_sigma_r_strings = [bs_from_positions(positions) for positions in start_z_reduced_sigma_r]
-start_x_reduced_sigma_r_strings = [bs_from_positions(positions) for positions in start_x_reduced_sigma_r]
-start_z_reduced_sigma_s_strings = [bs_from_positions(positions) for positions in start_z_reduced_sigma_s]
-start_x_reduced_sigma_s_strings = [bs_from_positions(positions) for positions in start_x_reduced_sigma_s]
 
-
-
+# We know the reduced logical operators after applying each sigma as sets of qubits (and as sets of non-reduced logical operators).
+# We want to know the reduced logical operators after applying each sigma as sets of reduced logical operators.
 def solve_reduced_z(which_sigma: str):
     sigma_reduced = []
     for i in range(4):
@@ -253,13 +219,13 @@ def solve_reduced_z(which_sigma: str):
             start = start_z_reduced_sigma_s_strings[i]
         
         print("----------------------------")
-        # print(f"start: {positions_from_bs(start)}")
+        # print(f"start: {positions_from_bitstring(start)}")
         # print(f"pieces to add:  {start_z_reduced}")
         solution = find_bit_string_sum(start, start_z_reduced_strings)
         if solution:
-            used_logicals = [start_z_reduced.index(set(positions_from_bs(element))) for element in solution]
+            used_logicals = [start_z_reduced.index(set(positions_from_bitstring(element))) for element in solution]
             print(f"Z_{i + 1} reduced, after sigma_{which_sigma}, is equal to the following Z_i reduced logicals before sigma_{which_sigma}: {used_logicals}")
-            # print(f"The string {positions_from_bs(start)} is the XOR sum of: {[positions_from_bs(element) for element in solution]}")
+            # print(f"The string {positions_from_bitstring(start)} is the XOR sum of: {[positions_from_bitstring(element) for element in solution]}")
 
             sigma_line = []
             for i in range(4):
@@ -271,7 +237,7 @@ def solve_reduced_z(which_sigma: str):
 
             sd = set()
             for element in solution:
-                sd = sd ^ set(positions_from_bs(element))
+                sd = sd ^ set(positions_from_bitstring(element))
             # print(f"the result of the XOR sum (should be equal to the initial string): {sd}")
         else:
             print("No combination found.")
@@ -287,13 +253,13 @@ def solve_reduced_x(which_sigma: str):
             start = start_x_reduced_sigma_s_strings[i]
         
         print("----------------------------")
-        # print(f"start: {positions_from_bs(start)}")
+        # print(f"start: {positions_from_bitstring(start)}")
         # print(f"pieces to add:  {start_z_reduced}")
         solution = find_bit_string_sum(start, start_x_reduced_strings)
         if solution:
-            used_logicals = [start_x_reduced.index(set(positions_from_bs(element))) for element in solution]
+            used_logicals = [start_x_reduced.index(set(positions_from_bitstring(element))) for element in solution]
             print(f"X_{i + 1} reduced, after sigma_{which_sigma}, is equal to the following X_i reduced logicals before sigma_{which_sigma}: {used_logicals}")
-            # print(f"The string {positions_from_bs(start)} is the XOR sum of: {[positions_from_bs(element) for element in solution]}")
+            # print(f"The string {positions_from_bitstring(start)} is the XOR sum of: {[positions_from_bitstring(element) for element in solution]}")
 
             sigma_line = []
             for i in range(4):
@@ -305,7 +271,7 @@ def solve_reduced_x(which_sigma: str):
 
             sd = set()
             for element in solution:
-                sd = sd ^ set(positions_from_bs(element))
+                sd = sd ^ set(positions_from_bitstring(element))
             # print(f"the result of the XOR sum (should be equal to the initial string): {sd}")
         else:
             print("No combination found.")
@@ -344,17 +310,6 @@ def order_of_matrix(matrix: list) -> int:
                 product[i][j] = product[i][j] % 2
     return cnt
 
-sigma_r_paper = [
-    [1, 0, 0, 1,   0, 0, 0, 0],
-    [1, 0, 1, 0,   0, 0, 0, 0],
-    [1, 0, 0, 0,   0, 0, 0, 0],
-    [1, 1, 0, 0,   0, 0, 0, 0],
-
-    [0, 0, 0, 0,   1, 0, 0, 1],
-    [0, 0, 0, 0,   1, 0, 1, 1],
-    [0, 0, 0, 0,   0, 1, 0, 0],
-    [0, 0, 0, 0,   1, 1, 0, 0],
-]
 
 omega = [
     [0, 0, 0, 0, 1, 0, 0, 0],
@@ -365,7 +320,7 @@ omega = [
     [0, 1, 0, 0, 0, 0, 0, 0],
     [0, 0, 1, 0, 0, 0, 0, 0],
     [0, 0, 0, 1, 0, 0, 0, 0]
-]
+]  
 
 if __name__ == "__main__":
     s_s_z = solve_reduced_z("r")
@@ -631,18 +586,18 @@ goal_z_sigma_c = [
     z_log[2] ^ z_log[3] ^ z_log[6] ^ z_log[7] ^ z_log[8]
 ]
 
-z_checks_strings = [bs_from_positions(positions) for positions in z_checks]
-x_checks_strings = [bs_from_positions(positions) for positions in x_checks]
+z_checks_strings = [bitstring_from_positions(positions) for positions in z_checks]
+x_checks_strings = [bitstring_from_positions(positions) for positions in x_checks]
 
 
-start_z_sigma_a_strings = [bs_from_positions(positions) for positions in start_z_sigma_a]
-goal_z_sigma_a_strings = [bs_from_positions(positions) for positions in goal_z_sigma_a]
+start_z_sigma_a_strings = [bitstring_from_positions(positions) for positions in start_z_sigma_a]
+goal_z_sigma_a_strings = [bitstring_from_positions(positions) for positions in goal_z_sigma_a]
 
-start_z_sigma_b_strings = [bs_from_positions(positions) for positions in start_z_sigma_b]
-goal_z_sigma_b_strings = [bs_from_positions(positions) for positions in goal_z_sigma_b]
+start_z_sigma_b_strings = [bitstring_from_positions(positions) for positions in start_z_sigma_b]
+goal_z_sigma_b_strings = [bitstring_from_positions(positions) for positions in goal_z_sigma_b]
 
-start_z_sigma_c_strings = [bs_from_positions(positions) for positions in start_z_sigma_c]
-goal_z_sigma_c_strings = [bs_from_positions(positions) for positions in goal_z_sigma_c]
+start_z_sigma_c_strings = [bitstring_from_positions(positions) for positions in start_z_sigma_c]
+goal_z_sigma_c_strings = [bitstring_from_positions(positions) for positions in goal_z_sigma_c]
 
 def solve_full(which_sigma: str):
     for i in range(8):
@@ -659,6 +614,7 @@ def solve_full(which_sigma: str):
         print("----------------------------")
         print(f"start: {start}")
         print(f"goal:  {goal}")
+        # Checks if the start and goal are equivalent (= related through a sum of checks).
         solution = solve_bit_string_addition(start, goal, z_checks_strings)
         if solution:
             print(f"Success! Add these strings to '{start}' to get '{goal}':")

@@ -8,7 +8,6 @@ from surface_sim.experiments.arbitrary_experiment import schedule_from_instructi
 from surface_sim.layouts.layout import Layout
 
 from qec_util.distance import get_circuit_distance
-# from surface_sim.log_gates.unrot_surface_code_css import set_fold_trans_h1, set_fold_trans_h2
 
 from results.min_decomposition_sc import decompositions_sc as gates
 
@@ -16,7 +15,12 @@ cz_pairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
 swap_pairs = [(0, 1), (1, 2), (2, 3)]
 
 
+
 def build_schedule(layouts: Layout, gate_to_iterator: dict[str, LogOpCallable], fold_trans_gate_indices: list):
+    """
+    Builds a schedule from a list of gate indices. 
+    The gate indices represent specific H gates (indices 1 to 4), S gates (indices 5 to 8), CZ gates (indices 9 to 14), and SWAP gates (indices 15 to 17).
+    """
     instructions = []
 
     for layout in layouts:
@@ -29,11 +33,6 @@ def build_schedule(layouts: Layout, gate_to_iterator: dict[str, LogOpCallable], 
             instructions += [
                 (log_fold_trans_h_iterator, layouts[index - 1]),
             ]
-            # for i in range(4):
-            #     if i + 1 != index: 
-            #         instructions += [
-            #             (noiseless(gate_to_iterator["I"]), layouts[i])
-            #         ]
         
         elif index < 9:
             instructions += [
@@ -100,7 +99,12 @@ def build_schedule(layouts: Layout, gate_to_iterator: dict[str, LogOpCallable], 
 
     return schedule_from_instructions(instructions)
 
+
+
 def build_circuit(gate_index: int, prob: float):
+    """
+    Builds a circuit for the gate_indexth gate in decompositions_sc.
+    """
     layouts = unrot_surface_codes(num_layouts=4, distance=3)
 
     model = MovableQubitsCircuitNoiseModel.from_layouts(*layouts)
@@ -111,21 +115,18 @@ def build_circuit(gate_index: int, prob: float):
     GATE_TO_ITERATOR = gate_to_iterator.copy()
     GATE_TO_ITERATOR["TICK"] = qec_round_iterator_cnots
     schedule = build_schedule(layouts, GATE_TO_ITERATOR, gates[gate_index])
-    # schedule = build_schedule(layouts, GATE_TO_ITERATOR, [1])
 
     sc_circuit = experiment_from_schedule(schedule, model, detectors)
-
-    # with open("circuit_aux.txt", "w") as file:
-    #     file.write(str(sc_circuit))
-    
-    # diagram = sc_circuit.diagram("timeslice-svg")
-    # with open("timeslice_diagram.svg", "w") as f:
-    #     f.write(str(diagram))
 
     with open(f"circuits/sc/gate_{gate_index}_prob_{prob}.txt", "w") as file:
         file.write(str(sc_circuit))
 
+
+
 def calculate_circuit_distance(gate: list) -> int:
+    """
+    Calculates the circuit distance of a circuit composed of the given gate plus QEC cycles.
+    """
     layouts = unrot_surface_codes(num_layouts=4, distance=3)
 
     model = MovableQubitsCircuitNoiseModel.from_layouts(*layouts)
@@ -139,17 +140,16 @@ def calculate_circuit_distance(gate: list) -> int:
 
     sc_circuit = experiment_from_schedule(schedule, model, detectors)
 
-    diagram = sc_circuit.diagram("timeslice-svg")
-    with open("timeslice_diagram.svg", "w") as f:
-        f.write(str(diagram))
-        print("the diagram is printed")
-
     dem = sc_circuit.detector_error_model(decompose_errors=False)
 
     return get_circuit_distance(dem)[0]
 
-# ADD ONE MORE NOISY QEC BEFORE
+
+
 def verify_fault_tolerance():
+    """
+    Checks if all combinations of H + S and H + CZ are fault-tolerant.
+    """
     ft_gates = [
         [1, 5], [2, 6], [3, 7], [4, 8],
         [1, 9], [2, 9], [1, 2, 9],
@@ -161,9 +161,8 @@ def verify_fault_tolerance():
     ]
     for gate in ft_gates:
         circuit_distance = calculate_circuit_distance(gate)
-        print(f"circuit_distance = {circuit_distance}")
         if circuit_distance != 3:
-            print(f"----------------------------------- BAD CIRCUIT DISTANCE --------------------------------------")
+            raise Exception("Circuit distance not equal to 3.")
 
 
 if __name__ == "__main__":
