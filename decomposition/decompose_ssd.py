@@ -322,15 +322,12 @@ if __name__ == "__main__":
     print(f"hsh_gates = {hsh_gates}")
 
     for i in range(1000):
-        print(i)
-        decompose5(matrices[i])
-        # print(f"------------matrix {i}------------")
-        # min_decomposition, min_cnt = get_lowest_depth_decomposition(matrices[i], permutations, s_gates, hsh_gates)
-        # with open("results/min_decomposition_ssd.txt", "a") as file:
-        #     file.write(f"matrix {i}, decomposition {min_decomposition} \n")
+        min_decomposition, min_cnt = get_lowest_depth_decomposition(matrices[i], permutations, s_gates, hsh_gates)
+        with open("results/min_decomposition_ssd.txt", "a") as file:
+            file.write(f"matrix {i}, decomposition {min_decomposition} \n")
 
-        # with open("cnt_ssd.txt", "a") as file:
-        #     file.write(f"{min_cnt}\n")
+        with open("cnt_ssd.txt", "a") as file:
+            file.write(f"{min_cnt}\n")
 
 
 

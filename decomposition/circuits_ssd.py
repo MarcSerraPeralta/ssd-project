@@ -21,8 +21,8 @@ from surface_sim.circuit_blocks.decorators import noiseless, LogOpCallable
 from surface_sim.experiments.arbitrary_experiment import schedule_from_instructions, experiment_from_schedule
 from surface_sim.layouts.layout import Layout
 
-from fault_tolerance.aux import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, r, s
-from fault_tolerance.custom_gates import construct_set_hs, construct_set_s
+from aux import generate_group, generate_dualities, get_correspondences_X_to_Z, get_correspondences_Z_to_X, r, s
+from custom_gates import construct_set_hs, construct_set_s
 
 from results.min_decomposition_ssd import decompositions_ssd as gates
 
@@ -124,7 +124,7 @@ def build_circuit(gate_index: int, prob: float):
 
 
 if __name__ == "__main__":
-    build_circuit(-1, 0.0001)
+    build_circuit(0, 0.0001)
     # probs = [0.000001, 0.000005, 0.00001, 0.00005, 0.0001, 0.0005, 0.001]
     # for i in range(len(gates)):
     #     for prob in probs:
